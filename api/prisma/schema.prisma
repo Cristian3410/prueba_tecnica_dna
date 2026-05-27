@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OPERADOR
+}
+
+enum EstadoEstudiante {
+  ACTIVO
+  INACTIVO
+  RETIRADO
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(OPERADOR)
+  sedeId    String?
+  sede      Sede?    @relation(fields: [sedeId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Sede {
+  id          String       @id @default(uuid())
+  nombre      String
+  ciudad      String
+  direccion   String
+  estado      Boolean      @default(true)
+  estudiantes Estudiante[]
+  usuarios    User[]
+  createdAt   DateTime     @default(now())
+}
+
+model Estudiante {
+  id               String           @id @default(uuid())
+  nombreCompleto   String
+  email            String           @unique
+  telefono         String
+  documento        String           @unique
+  programa         String
+  estado           EstadoEstudiante @default(ACTIVO)
+  fechaInscripcion DateTime         @default(now())
+  sedeId           String
+  sede             Sede             @relation(fields: [sedeId], references: [id])
+  createdAt        DateTime         @default(now())
+}
